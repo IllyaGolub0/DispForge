@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f5f7;
+    color: #181b20;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  .dark body {
+    background-color: #181a1f;
+    color: #eceef2;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Clean subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #373c47;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4d5463;
+}
+
+/* Subtle workbench dot pattern for the canvas stage */
+.workbench-bg {
+  background-color: #eef0f4;
+  background-image: radial-gradient(#d4d8e1 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .workbench-bg {
+  background-color: #15171c;
+  background-image: radial-gradient(#262a33 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Native crisp blue sliders */
+input[type='range'] {
+  accent-color: #2563eb;
+}
