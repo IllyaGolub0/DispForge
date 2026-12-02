@@ -1,14 +1,28 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DispForge — Редактор зображень і анімацій для OLED та TFT</title>
+    <title>DispForge — OLED, TFT & E-Paper Animation Studio</title>
     <meta
       name="description"
-      content="Онлайн-редактор піксельних зображень та анімацій для OLED, TFT, E-Paper і LED-матриць. Конвертер фото, GIF і відео, симулятор дисплея, експорт коду та .BIN."
+      content="Browser-based pixel art, animation, and photo/video/GIF converter for OLED, TFT, E-Paper, and LED Matrix displays. Live hardware simulator, multi-board code generator, and compact .BIN export."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dispforge_theme_v2');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

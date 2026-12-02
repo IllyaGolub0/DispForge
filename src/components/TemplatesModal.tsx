@@ -55,7 +55,7 @@ const TemplateCard: React.FC<{
       <div className="relative h-[126px] bg-[#0b0e14] flex items-center justify-center p-2">
         <canvas ref={canvasRef} width={220} height={110} className="max-w-full max-h-full rounded" />
         <span className="absolute bottom-2 left-2 text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/70 text-gray-200">
-          {previewFrames.length} кадр. • {tpl.recommendedFps} FPS
+          {previewFrames.length} {lang === 'uk' ? 'кадр.' : 'frames'} • {tpl.recommendedFps} FPS
         </span>
       </div>
 

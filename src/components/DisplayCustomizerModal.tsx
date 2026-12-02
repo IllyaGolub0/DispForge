@@ -27,22 +27,27 @@ interface DisplayCustomizerModalProps {
   onClose: () => void;
 }
 
-const OLED_TINTS: Array<{ id: OledTint; label: string; swatch: string }> = [
-  { id: 'ice-blue', label: 'Блакитний', swatch: '#50d4ff' },
-  { id: 'white', label: 'Білий', swatch: '#eef6ff' },
-  { id: 'cyan', label: 'Бірюзовий', swatch: '#00e5ff' },
-  { id: 'amber', label: 'Жовтий', swatch: '#ffb01c' },
-  { id: 'green', label: 'Зелений', swatch: '#2dff88' },
-  { id: 'dual-yellow-blue', label: 'Жовт./Блак.', swatch: 'linear-gradient(180deg,#ffd828 45%,#3ec8ff 55%)' },
+const OLED_TINTS: Array<{ id: OledTint; labelUk: string; labelEn: string; swatch: string }> = [
+  { id: 'ice-blue', labelUk: 'Блакитний', labelEn: 'Ice Blue', swatch: '#50d4ff' },
+  { id: 'white', labelUk: 'Білий', labelEn: 'White', swatch: '#eef6ff' },
+  { id: 'cyan', labelUk: 'Бірюзовий', labelEn: 'Cyan', swatch: '#00e5ff' },
+  { id: 'amber', labelUk: 'Жовтий', labelEn: 'Amber', swatch: '#ffb01c' },
+  { id: 'green', labelUk: 'Зелений', labelEn: 'Green', swatch: '#2dff88' },
+  {
+    id: 'dual-yellow-blue',
+    labelUk: 'Жовт./Блак.',
+    labelEn: 'Yel / Blue',
+    swatch: 'linear-gradient(180deg,#ffd828 45%,#3ec8ff 55%)',
+  },
 ];
 
-const PCB_SWATCHES: Array<{ id: PcbColor; label: string; color: string }> = [
-  { id: 'pcb-blue', label: 'Синій', color: '#103569' },
-  { id: 'pcb-black', label: 'Чорний', color: '#1b202b' },
-  { id: 'pcb-teal', label: 'Бірюз.', color: '#0f5254' },
-  { id: 'pcb-red', label: 'Черв.', color: '#6b1820' },
-  { id: 'pcb-purple', label: 'Фіолет.', color: '#3b1c69' },
-  { id: 'frameless', label: 'Без рамки', color: 'transparent' },
+const PCB_SWATCHES: Array<{ id: PcbColor; labelUk: string; labelEn: string; color: string }> = [
+  { id: 'pcb-blue', labelUk: 'Синій', labelEn: 'Blue', color: '#103569' },
+  { id: 'pcb-black', labelUk: 'Чорний', labelEn: 'Black', color: '#1b202b' },
+  { id: 'pcb-teal', labelUk: 'Бірюз.', labelEn: 'Teal', color: '#0f5254' },
+  { id: 'pcb-red', labelUk: 'Черв.', labelEn: 'Red', color: '#6b1820' },
+  { id: 'pcb-purple', labelUk: 'Фіолет.', labelEn: 'Purple', color: '#3b1c69' },
+  { id: 'frameless', labelUk: 'Без рамки', labelEn: 'None', color: 'transparent' },
 ];
 
 const QUICK_SIZES: Array<[number, number, string]> = [
@@ -274,7 +279,7 @@ export const DisplayCustomizerModal: React.FC<DisplayCustomizerModalProps> = ({
                   {/* Quick dimension pills */}
                   <div className="space-y-2">
                     <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-                      Швидкий вибір розміру
+                      {lang === 'uk' ? 'Швидкий вибір розміру' : 'Quick Resolution Presets'}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {QUICK_SIZES.map(([w, h, lbl]) => (
@@ -352,11 +357,21 @@ export const DisplayCustomizerModal: React.FC<DisplayCustomizerModalProps> = ({
                         }
                         className="w-full bg-white dark:bg-[#17191e] border border-gray-300 dark:border-[#383e4b] rounded-lg px-3 py-2 text-xs text-gray-900 dark:text-white outline-none focus:border-blue-500"
                       >
-                        <option value="mono1">Чорно-білий (1-bit OLED / LCD)</option>
-                        <option value="gray4">16 відтінків сірого (4-bit OLED)</option>
-                        <option value="epaper3">3-колірний E-Paper (Ч/Б/Черв.)</option>
-                        <option value="rgb332">256 кольорів (8-bit RGB332)</option>
-                        <option value="rgb565">Повноколірний TFT (16-bit RGB565)</option>
+                        <option value="mono1">
+                          {lang === 'uk' ? 'Чорно-білий (1-bit OLED / LCD)' : 'Monochrome (1-bit OLED / LCD)'}
+                        </option>
+                        <option value="gray4">
+                          {lang === 'uk' ? '16 відтінків сірого (4-bit OLED)' : '16-level Grayscale (4-bit OLED)'}
+                        </option>
+                        <option value="epaper3">
+                          {lang === 'uk' ? '3-колірний E-Paper (Ч/Б/Черв.)' : 'Tri-Color E-Paper (B/W/Accent)'}
+                        </option>
+                        <option value="rgb332">
+                          {lang === 'uk' ? '256 кольорів (8-bit RGB332)' : '256 Colors (8-bit RGB332)'}
+                        </option>
+                        <option value="rgb565">
+                          {lang === 'uk' ? 'Повноколірний TFT (16-bit RGB565)' : 'Full Color TFT (16-bit RGB565)'}
+                        </option>
                       </select>
                     </label>
 
@@ -465,7 +480,9 @@ export const DisplayCustomizerModal: React.FC<DisplayCustomizerModalProps> = ({
                               className="w-4 h-4 rounded-full border border-black/20 shrink-0"
                               style={{ background: tint.swatch }}
                             />
-                            <span className="truncate">{tint.label}</span>
+                            <span className="truncate">
+                              {lang === 'uk' ? tint.labelUk : tint.labelEn}
+                            </span>
                           </button>
                         ))}
                       </div>
@@ -527,7 +544,7 @@ export const DisplayCustomizerModal: React.FC<DisplayCustomizerModalProps> = ({
                               backgroundColor: p.color === 'transparent' ? '#e5e7eb' : p.color,
                             }}
                           />
-                          <span className="truncate">{p.label}</span>
+                          <span className="truncate">{lang === 'uk' ? p.labelUk : p.labelEn}</span>
                         </button>
                       ))}
                     </div>

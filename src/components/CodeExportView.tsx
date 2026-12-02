@@ -56,23 +56,23 @@ interface CodeExportViewProps {
   onImportProjectJson: (file: File) => void;
 }
 
-const FRAMEWORKS: Array<{ id: FrameworkId; label: string; sub: string }> = [
-  { id: 'adafruit_gfx', label: 'Adafruit GFX', sub: 'Arduino OLED/TFT' },
-  { id: 'u8g2', label: 'U8g2', sub: 'Монохром OLED' },
-  { id: 'tft_espi', label: 'TFT_eSPI', sub: 'Швидкий ESP32 TFT' },
-  { id: 'lvgl', label: 'LVGL v9', sub: 'C інтерфейси' },
-  { id: 'micropython', label: 'MicroPython', sub: 'Pico / ESP32' },
-  { id: 'circuitpython', label: 'CircuitPython', sub: 'Python' },
-  { id: 'esp_idf_hal', label: 'ESP-IDF / STM32', sub: 'Чистий C' },
-  { id: 'raw_c', label: 'Raw C Header', sub: 'Файл .h' },
-  { id: 'flipper_zero', label: 'Flipper Zero', sub: 'Furi XBM' },
+const FRAMEWORKS: Array<{ id: FrameworkId; label: string; subUk: string; subEn: string }> = [
+  { id: 'adafruit_gfx', label: 'Adafruit GFX', subUk: 'Arduino OLED/TFT', subEn: 'Arduino OLED/TFT' },
+  { id: 'u8g2', label: 'U8g2', subUk: 'Монохром OLED', subEn: 'Monochrome OLED' },
+  { id: 'tft_espi', label: 'TFT_eSPI', subUk: 'Швидкий ESP32 TFT', subEn: 'Fast ESP32 TFT' },
+  { id: 'lvgl', label: 'LVGL v9', subUk: 'C інтерфейси', subEn: 'C UI Engine' },
+  { id: 'micropython', label: 'MicroPython', subUk: 'Pico / ESP32', subEn: 'Pico / ESP32' },
+  { id: 'circuitpython', label: 'CircuitPython', subUk: 'Python', subEn: 'Python' },
+  { id: 'esp_idf_hal', label: 'ESP-IDF / STM32', subUk: 'Чистий C', subEn: 'Pure C' },
+  { id: 'raw_c', label: 'Raw C Header', subUk: 'Файл .h', subEn: '.h Header' },
+  { id: 'flipper_zero', label: 'Flipper Zero', subUk: 'Furi XBM', subEn: 'Furi XBM' },
 ];
 
-const BIN_PLAYERS: Array<{ id: BinPlayerTarget; label: string; sub: string }> = [
-  { id: 'esp32_littlefs', label: 'ESP32 LittleFS', sub: 'Вбудована Flash' },
-  { id: 'arduino_sd', label: 'Arduino / SD', sub: 'SD-карта (.ino)' },
-  { id: 'micropython_fs', label: 'MicroPython', sub: 'Pico / ESP (.py)' },
-  { id: 'stm32_c', label: 'STM32 / ESP-IDF', sub: 'Чистий C (.h)' },
+const BIN_PLAYERS: Array<{ id: BinPlayerTarget; label: string; subUk: string; subEn: string }> = [
+  { id: 'esp32_littlefs', label: 'ESP32 LittleFS', subUk: 'Вбудована Flash', subEn: 'Onboard Flash' },
+  { id: 'arduino_sd', label: 'Arduino / SD', subUk: 'SD-карта (.ino)', subEn: 'SD Card (.ino)' },
+  { id: 'micropython_fs', label: 'MicroPython', subUk: 'Pico / ESP (.py)', subEn: 'Pico / ESP (.py)' },
+  { id: 'stm32_c', label: 'STM32 / ESP-IDF', subUk: 'Чистий C (.h)', subEn: 'Pure C (.h)' },
 ];
 
 export const CodeExportView: React.FC<CodeExportViewProps> = ({
@@ -368,7 +368,9 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
                     onClick={() => setExportMode('bin')}
                     className="block mt-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
-                    Перейти до компактного .BIN ({fmtBytes(binResult.stats.deltaRleBytes)}) →
+                    {lang === 'uk'
+                      ? `Перейти до компактного .BIN (${fmtBytes(binResult.stats.deltaRleBytes)}) →`
+                      : `Switch to compact .BIN (${fmtBytes(binResult.stats.deltaRleBytes)}) →`}
                   </button>
                 )}
               </div>
@@ -413,8 +415,12 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
 
           <div className="rounded-xl border border-gray-200 dark:border-[#323742] overflow-hidden text-xs">
             <div className="grid grid-cols-2 bg-gray-50 dark:bg-[#252932] px-3 py-1.5 font-semibold text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-[#323742]">
-              <span>Контакт дисплея</span>
-              <span>Пін плати ({board.name.split(' ')[0]})</span>
+              <span>{lang === 'uk' ? 'Контакт дисплея' : 'Display Pin'}</span>
+              <span>
+                {lang === 'uk'
+                  ? `Пін плати (${board.name.split(' ')[0]})`
+                  : `Board Pin (${board.name.split(' ')[0]})`}
+              </span>
             </div>
             <div className="divide-y divide-gray-100 dark:divide-[#2b2f38]">
               <div className="grid grid-cols-2 items-center px-3 py-1.5 font-mono text-gray-600 dark:text-gray-300">
@@ -425,7 +431,7 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
                 ? ([
                     ['sda', 'SDA'],
                     ['scl', 'SCL'],
-                    ['i2cAddr', 'I2C Адреса'],
+                    ['i2cAddr', lang === 'uk' ? 'I2C Адреса' : 'I2C Address'],
                   ] as Array<[keyof BoardPins, string]>)
                 : ([
                     ['mosi', 'MOSI / DIN'],
@@ -433,7 +439,7 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
                     ['cs', 'CS'],
                     ['dc', 'DC'],
                     ['rst', 'RST'],
-                    ['bl', 'BL (підсвітка)'],
+                    ['bl', lang === 'uk' ? 'BL (підсвітка)' : 'BL (Backlight)'],
                   ] as Array<[keyof BoardPins, string]>)
               ).map(([k, lbl]) => (
                 <div key={k} className="grid grid-cols-2 items-center px-3 py-1.5 gap-2">
@@ -472,7 +478,7 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
                       config.framework === fw.id ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
                     }`}
                   >
-                    {fw.sub}
+                    {lang === 'uk' ? fw.subUk : fw.subEn}
                   </div>
                 </button>
               ))}
@@ -561,7 +567,7 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
                           binPlayerTarget === pl.id ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
                         }`}
                       >
-                        {pl.sub}
+                        {lang === 'uk' ? pl.subUk : pl.subEn}
                       </div>
                     </button>
                   ))}
@@ -763,8 +769,12 @@ export const CodeExportView: React.FC<CodeExportViewProps> = ({
               </span>
               <span className="text-xs px-2 py-0.5 rounded-md bg-gray-100 dark:bg-[#2a2f3a] text-gray-600 dark:text-gray-300 font-mono">
                 {exportMode === 'bin'
-                  ? `Плеєр для ${binResult.binFilename}`
-                  : `${frames.length} кадрів • ${fmtBytes(usedBytes)}`}
+                  ? lang === 'uk'
+                    ? `Плеєр для ${binResult.binFilename}`
+                    : `Player for ${binResult.binFilename}`
+                  : lang === 'uk'
+                    ? `${frames.length} кадрів • ${fmtBytes(usedBytes)}`
+                    : `${frames.length} frames • ${fmtBytes(usedBytes)}`}
               </span>
             </div>
 

@@ -38,6 +38,24 @@ import { TemplatesModal } from './components/TemplatesModal';
 
 const CUSTOM_DISPLAYS_KEY = 'dispforge_custom_displays_v1';
 const THEME_KEY = 'dispforge_theme_v2';
+const LANG_KEY = 'dispforge_lang_v1';
+
+function getSystemTheme(): 'light' | 'dark' {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'light';
+}
+
+function getInitialLang(): Language {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'uk' || saved === 'en') return saved;
+  } catch {
+    // ignore
+  }
+  return 'en';
+}
 
 function makeId(): string {
   return `fr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -52,25 +70,66 @@ function cloneFrames(frames: FrameData[]): FrameData[] {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Language>('uk');
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+  const [lang, setLangState] = useState<Language>(getInitialLang);
+  const [hasManualTheme, setHasManualTheme] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === 'dark' || saved === 'light';
     } catch {
-      return 'light';
+      return false;
     }
   });
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
-  const [projectName, setProjectName] = useState<string>('Очі робота');
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+  const [theme, setThemeState] = useState<'light' | 'dark'>(() => {
     try {
-      localStorage.setItem(THEME_KEY, theme);
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // ignore
     }
+    return getSystemTheme();
+  });
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
+  const [projectName, setProjectName] = useState<string>(() =>
+    getInitialLang() === 'uk' ? 'Очі робота' : 'Robot Eyes'
+  );
+
+  const setLang = useCallback((nextLang: Language) => {
+    setLangState(nextLang);
+    try {
+      localStorage.setItem(LANG_KEY, nextLang);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setTheme = useCallback((nextTheme: 'light' | 'dark') => {
+    setHasManualTheme(true);
+    setThemeState(nextTheme);
+    try {
+      localStorage.setItem(THEME_KEY, nextTheme);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
+
+  // Follow OS light/dark changes automatically until the user manually picks a theme
+  useEffect(() => {
+    if (hasManualTheme || typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => {
+      setThemeState(e.matches ? 'dark' : 'light');
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [hasManualTheme]);
 
   // Display & Custom Display Profiles
   const [display, setDisplay] = useState<DisplayConfig>(DISPLAY_PRESETS[0]);
@@ -107,7 +166,9 @@ export default function App() {
   const [activeColor, setActiveColor] = useState<string>('#ffffff');
   const [brushSize, setBrushSize] = useState<number>(1);
   const [symmetry, setSymmetry] = useState<SymmetryMode>('none');
-  const [textString, setTextString] = useState<string>('ПРИВІТ');
+  const [textString, setTextString] = useState<string>(() =>
+    getInitialLang() === 'uk' ? 'ПРИВІТ' : 'HELLO'
+  );
   const [textFont, setTextFont] = useState<PixelFontId>('5x7');
   const [textScale, setTextScale] = useState<number>(1);
 

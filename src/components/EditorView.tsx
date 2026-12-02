@@ -641,8 +641,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 className="bg-white dark:bg-[#17191e] border border-gray-300 dark:border-[#383e4b] rounded-md px-1.5 py-1 text-[11px] text-gray-800 dark:text-gray-100"
               >
                 <option value="5x7">5×7 UA/EN</option>
-                <option value="3x5">3×5 Малий</option>
-                <option value="8x8">8×8 Жирний</option>
+                <option value="3x5">{lang === 'uk' ? '3×5 Малий' : '3×5 Micro'}</option>
+                <option value="8x8">{lang === 'uk' ? '8×8 Жирний' : '8×8 Bold'}</option>
               </select>
               <select
                 value={textScale}
@@ -773,11 +773,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {display.colorMode === 'epaper3' && (
             <div className="grid grid-cols-3 gap-1.5">
               {[
-                { hex: '#000000', lbl: 'Чорний' },
-                { hex: '#ffffff', lbl: 'Білий' },
+                { hex: '#000000', lbl: lang === 'uk' ? 'Чорний' : 'Black' },
+                { hex: '#ffffff', lbl: lang === 'uk' ? 'Білий' : 'White' },
                 {
                   hex: display.visual.epaperAccent === 'yellow' ? '#ebc314' : '#d71e1e',
-                  lbl: display.visual.epaperAccent === 'yellow' ? 'Жовтий' : 'Черв.',
+                  lbl:
+                    display.visual.epaperAccent === 'yellow'
+                      ? lang === 'uk'
+                        ? 'Жовтий'
+                        : 'Yellow'
+                      : lang === 'uk'
+                        ? 'Черв.'
+                        : 'Red',
                 },
               ].map((sw) => (
                 <button

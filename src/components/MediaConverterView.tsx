@@ -132,7 +132,8 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
       if (mime === 'image/gif' || lowerName.endsWith('.gif')) {
         const buf = await file.arrayBuffer();
         const decoded = decodeGif(buf);
-        if (decoded.frames.length === 0) throw new Error('GIF не містить кадрів');
+        if (decoded.frames.length === 0)
+          throw new Error(lang === 'uk' ? 'GIF не містить кадрів' : 'No frames found in GIF');
         setGifData({ raw: buf, decoded });
         setGifPreviewIdx(0);
         setMediaKind('gif');
@@ -165,13 +166,26 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
           setMotionPreviewIdx(0);
           setSourceVersion((v) => v + 1);
         };
-        img.onerror = () => setErrorMsg('Не вдалося відкрити зображення.');
+        img.onerror = () =>
+          setErrorMsg(
+            lang === 'uk' ? 'Не вдалося відкрити зображення.' : 'Failed to load image file.'
+          );
         img.src = url;
       } else {
-        setErrorMsg('Непідтримуваний формат файлу. Оберіть фото, GIF або відео.');
+        setErrorMsg(
+          lang === 'uk'
+            ? 'Непідтримуваний формат файлу. Оберіть фото, GIF або відео.'
+            : 'Unsupported file format. Please pick an image, GIF, or video.'
+        );
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Помилка завантаження файлу');
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : lang === 'uk'
+            ? 'Помилка завантаження файлу'
+            : 'Failed to load file'
+      );
     }
   };
 
@@ -534,10 +548,17 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
         suggestedFps = settings.targetFps;
       }
 
-      if (resultFrames.length === 0) throw new Error('Не вдалося створити кадри');
+      if (resultFrames.length === 0)
+        throw new Error(lang === 'uk' ? 'Не вдалося створити кадри' : 'Could not generate frames');
       onApplyFrames(resultFrames, mode, suggestedFps, goToTab);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Помилка конвертації');
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : lang === 'uk'
+            ? 'Помилка конвертації'
+            : 'Conversion error'
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -641,23 +662,29 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
             <div className="grid grid-cols-3 gap-3 text-left">
               <div className="p-3.5 rounded-xl bg-white dark:bg-[#1f2228] border border-gray-200 dark:border-[#2e323b]">
                 <ImageIcon className="w-4 h-4 text-blue-600 mb-1.5" />
-                <div className="text-xs font-semibold text-gray-900 dark:text-white">Фото → Дисплей</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-white">
+                  {lang === 'uk' ? 'Фото → Дисплей' : 'Photo → Display'}
+                </div>
                 <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                  PNG, JPG, WebP + анімація фото
+                  {lang === 'uk' ? 'PNG, JPG, WebP + анімація фото' : 'PNG, JPG, WebP + photo motion FX'}
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-white dark:bg-[#1f2228] border border-gray-200 dark:border-[#2e323b]">
                 <Film className="w-4 h-4 text-blue-600 mb-1.5" />
-                <div className="text-xs font-semibold text-gray-900 dark:text-white">Відео та GIF</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-white">
+                  {lang === 'uk' ? 'Відео та GIF' : 'Video & GIF'}
+                </div>
                 <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                  MP4, WebM, GIF з обрізкою й FPS
+                  {lang === 'uk' ? 'MP4, WebM, GIF з обрізкою й FPS' : 'MP4, WebM, GIF with trim & FPS'}
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-white dark:bg-[#1f2228] border border-gray-200 dark:border-[#2e323b]">
                 <Grid className="w-4 h-4 text-blue-600 mb-1.5" />
-                <div className="text-xs font-semibold text-gray-900 dark:text-white">Спрайт-листи</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-white">
+                  {lang === 'uk' ? 'Спрайт-листи' : 'Sprite Sheets'}
+                </div>
                 <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                  Автонарізка сітки на кадри
+                  {lang === 'uk' ? 'Автонарізка сітки на кадри' : 'Auto grid slicing into frames'}
                 </div>
               </div>
             </div>
@@ -700,10 +727,14 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
                 <div className="px-4 py-2.5 border-b border-gray-100 dark:border-[#2b2f38] flex items-center justify-between text-xs font-semibold text-gray-700 dark:text-gray-200">
                   <span>{t.sourceOriginal}</span>
                   {mediaKind === 'gif' && gifData && (
-                    <span className="font-mono text-gray-500">{gifData.decoded.frames.length} кадрів</span>
+                    <span className="font-mono text-gray-500">
+                      {gifData.decoded.frames.length} {lang === 'uk' ? 'кадрів' : 'frames'}
+                    </span>
                   )}
                   {mediaKind === 'video' && (
-                    <span className="font-mono text-gray-500">{videoDuration.toFixed(1)} сек</span>
+                    <span className="font-mono text-gray-500">
+                      {videoDuration.toFixed(1)} {lang === 'uk' ? 'сек' : 'sec'}
+                    </span>
                   )}
                 </div>
                 <div className="bg-[#12151b] p-4 flex items-center justify-center min-h-[260px]">
@@ -1016,14 +1047,30 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
                       }}
                       className="bg-gray-50 dark:bg-[#17191e] border border-gray-300 dark:border-[#343945] rounded-lg px-3 py-2 text-xs text-gray-900 dark:text-white"
                     >
-                      <option value="none">Без анімації (1 статичне фото)</option>
-                      <option value="pan-left">Плавний проїзд вліво</option>
-                      <option value="pan-right">Плавний проїзд вправо</option>
-                      <option value="zoom-in">Плавне наближення (Zoom)</option>
-                      <option value="bounce">Плавне погойдування</option>
-                      <option value="pulse">Пульсація</option>
-                      <option value="glitch">Ефект перешкод (Glitch)</option>
-                      <option value="wipe-reveal">Поступова поява зліва направо</option>
+                      <option value="none">
+                        {lang === 'uk' ? 'Без анімації (1 статичне фото)' : 'No animation (1 static frame)'}
+                      </option>
+                      <option value="pan-left">
+                        {lang === 'uk' ? 'Плавний проїзд вліво' : 'Smooth Pan Left'}
+                      </option>
+                      <option value="pan-right">
+                        {lang === 'uk' ? 'Плавний проїзд вправо' : 'Smooth Pan Right'}
+                      </option>
+                      <option value="zoom-in">
+                        {lang === 'uk' ? 'Плавне наближення (Zoom)' : 'Ken Burns Zoom In'}
+                      </option>
+                      <option value="bounce">
+                        {lang === 'uk' ? 'Плавне погойдування' : 'Gentle Bounce'}
+                      </option>
+                      <option value="pulse">
+                        {lang === 'uk' ? 'Пульсація' : 'Beat Pulse'}
+                      </option>
+                      <option value="glitch">
+                        {lang === 'uk' ? 'Ефект перешкод (Glitch)' : 'Glitch Scanline FX'}
+                      </option>
+                      <option value="wipe-reveal">
+                        {lang === 'uk' ? 'Поступова поява зліва направо' : 'Wipe Reveal'}
+                      </option>
                     </select>
                     {settings.staticMotion !== 'none' && (
                       <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
@@ -1070,14 +1117,40 @@ export const MediaConverterView: React.FC<MediaConverterViewProps> = ({
                   onChange={(e) => updateSetting('dither', e.target.value as DitherAlgorithm)}
                   className="w-full bg-gray-50 dark:bg-[#17191e] border border-gray-300 dark:border-[#383e4b] rounded-lg px-3 py-2 text-xs text-gray-900 dark:text-white outline-none focus:border-blue-500"
                 >
-                  <option value="atkinson">Atkinson (чіткі деталі — найкраще для фото)</option>
-                  <option value="floyd-steinberg">Floyd-Steinberg (мʼякі переходи)</option>
-                  <option value="bayer4">Bayer 4×4 (без мерехтіння — найкраще для відео)</option>
-                  <option value="bayer8">Bayer 8×8 (дрібна сітка для відео)</option>
-                  <option value="bayer2">Bayer 2×2 (великий ретро-піксель)</option>
-                  <option value="stucki">Stucki (висока деталізація)</option>
-                  <option value="threshold">Простий поріг (іконки та логотипи)</option>
-                  <option value="edge-sobel">Тільки контури (малюнок лініями)</option>
+                  <option value="atkinson">
+                    {lang === 'uk'
+                      ? 'Atkinson (чіткі деталі — найкраще для фото)'
+                      : 'Atkinson (crisp details — best for photos)'}
+                  </option>
+                  <option value="floyd-steinberg">
+                    {lang === 'uk'
+                      ? 'Floyd-Steinberg (мʼякі переходи)'
+                      : 'Floyd-Steinberg (smooth shading)'}
+                  </option>
+                  <option value="bayer4">
+                    {lang === 'uk'
+                      ? 'Bayer 4×4 (без мерехтіння — найкраще для відео)'
+                      : 'Ordered Bayer 4×4 (flicker-free — best for video)'}
+                  </option>
+                  <option value="bayer8">
+                    {lang === 'uk'
+                      ? 'Bayer 8×8 (дрібна сітка для відео)'
+                      : 'Ordered Bayer 8×8 (fine video pattern)'}
+                  </option>
+                  <option value="bayer2">
+                    {lang === 'uk'
+                      ? 'Bayer 2×2 (великий ретро-піксель)'
+                      : 'Ordered Bayer 2×2 (retro chunky grid)'}
+                  </option>
+                  <option value="stucki">
+                    {lang === 'uk' ? 'Stucki (висока деталізація)' : 'Stucki (high detail diffusion)'}
+                  </option>
+                  <option value="threshold">
+                    {lang === 'uk' ? 'Простий поріг (іконки та логотипи)' : 'Simple Threshold (icons & logos)'}
+                  </option>
+                  <option value="edge-sobel">
+                    {lang === 'uk' ? 'Тільки контури (малюнок лініями)' : 'Edge Outline (Sobel wireframe)'}
+                  </option>
                 </select>
               </label>
 
