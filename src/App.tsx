@@ -33,8 +33,10 @@ import { EditorView } from './components/EditorView';
 import { TimelineBar } from './components/TimelineBar';
 import { MediaConverterView } from './components/MediaConverterView';
 import { CodeExportView } from './components/CodeExportView';
+import { FlashView } from './components/FlashView';
 import { DisplayCustomizerModal } from './components/DisplayCustomizerModal';
 import { TemplatesModal } from './components/TemplatesModal';
+import { GuideModal } from './components/GuideModal';
 
 const CUSTOM_DISPLAYS_KEY = 'dispforge_custom_displays_v1';
 const THEME_KEY = 'dispforge_theme_v2';
@@ -175,6 +177,7 @@ export default function App() {
   // Modals (only secondary pickers — core workflows are full-page tabs!)
   const [showDisplayModal, setShowDisplayModal] = useState<boolean>(false);
   const [showTemplatesModal, setShowTemplatesModal] = useState<boolean>(false);
+  const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
 
   // Undo / Redo History
   const [historyPast, setHistoryPast] = useState<FrameData[][]>([]);
@@ -283,7 +286,7 @@ export default function App() {
         return;
       }
 
-      if (activeTab !== 'editor' || showDisplayModal || showTemplatesModal) return;
+      if (activeTab !== 'editor' || showDisplayModal || showTemplatesModal || showGuideModal) return;
 
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedFrameIds.size > 0) {
         e.preventDefault();
@@ -348,6 +351,7 @@ export default function App() {
     activeTab,
     showDisplayModal,
     showTemplatesModal,
+    showGuideModal,
   ]);
 
   // Memory stats
@@ -671,6 +675,7 @@ export default function App() {
         display={display}
         onOpenDisplayModal={() => setShowDisplayModal(true)}
         onOpenTemplates={() => setShowTemplatesModal(true)}
+        onOpenGuide={() => setShowGuideModal(true)}
       />
 
       {/* VIEW 1: EDITOR + TIMELINE */}
@@ -796,6 +801,20 @@ export default function App() {
         />
       )}
 
+      {/* VIEW 4: DIRECT USB & WI-FI FLASHING */}
+      {activeTab === 'flash' && (
+        <FlashView
+          lang={lang}
+          projectName={projectName}
+          frames={frames}
+          fps={fps}
+          display={display}
+          board={effectiveBoard}
+          pins={pins}
+          interfaceType={interfaceType}
+        />
+      )}
+
       {/* DISPLAY PICKER & CUSTOMIZER DIALOG */}
       {showDisplayModal && (
         <DisplayCustomizerModal
@@ -819,6 +838,15 @@ export default function App() {
           display={display}
           onClose={() => setShowTemplatesModal(false)}
           onSelectTemplate={handleSelectTemplate}
+        />
+      )}
+
+      {/* INTERACTIVE USER GUIDE MODAL */}
+      {showGuideModal && (
+        <GuideModal
+          lang={lang}
+          onClose={() => setShowGuideModal(false)}
+          onJumpToTab={(tab) => setActiveTab(tab)}
         />
       )}
     </div>
