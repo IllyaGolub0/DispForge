@@ -97,6 +97,20 @@ export default function App() {
 
   const setLang = useCallback((nextLang: Language) => {
     setLangState(nextLang);
+    setProjectName((prev) =>
+      nextLang === 'en' && prev === 'Очі робота'
+        ? 'Robot Eyes'
+        : nextLang === 'uk' && prev === 'Robot Eyes'
+          ? 'Очі робота'
+          : prev
+    );
+    setTextString((prev) =>
+      nextLang === 'en' && prev === 'ПРИВІТ'
+        ? 'HELLO'
+        : nextLang === 'uk' && prev === 'HELLO'
+          ? 'ПРИВІТ'
+          : prev
+    );
     try {
       localStorage.setItem(LANG_KEY, nextLang);
     } catch {
@@ -636,7 +650,7 @@ export default function App() {
       if (!parsed.display || !Array.isArray(parsed.frames) || parsed.frames.length === 0) return;
 
       pushHistory(frames);
-      setProjectName(parsed.name || 'Імпортований проєкт');
+      setProjectName(parsed.name || (lang === 'uk' ? 'Імпортований проєкт' : 'Imported Project'));
       setDisplay(parsed.display);
       setFps(parsed.fps || 12);
       setLoopMode(parsed.loopMode || 'loop');
